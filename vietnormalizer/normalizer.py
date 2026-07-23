@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Dict, Optional
 
 from .processor import VietnameseTextProcessor
+from .numeric_processor import NumericTextProcessor
 from .detector import is_vietnamese_word
 from .transliterator import transliterate_word
 
@@ -67,6 +68,7 @@ class VietnameseNormalizer:
                                   will be transliterated to Vietnamese phonetics.
         """
         self.processor = VietnameseTextProcessor()
+        self.numeric_processor = NumericTextProcessor()
         self.enable_transliteration = enable_transliteration
         
         if data_dir:
@@ -316,6 +318,17 @@ class VietnameseNormalizer:
         normalized = re.sub(r'\s+', ' ', normalized).strip()
         
         return normalized
+
+    def normalize_numeric(self, text: str) -> str:
+        """Normalize numeric expressions without changing unrelated text.
+
+        Unlike :meth:`normalize`, this mode does not lowercase, clean,
+        transliterate, or apply lexical dictionaries.  Parsing failures preserve
+        the complete raw span.
+        """
+        if not isinstance(text, str):
+            raise TypeError("text must be a Unicode string")
+        return self.numeric_processor.process_numeric_text(text)
     
     def reload_dictionaries(
         self,
